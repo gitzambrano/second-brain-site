@@ -16,10 +16,16 @@ permissions:
 
 jobs:
   send:
+    # Um PR de fork pode imitar o nome "Publish site" e a branch "main".
+    # Só aceitar execuções do próprio repositório protege a KIT_API_KEY.
     if: >-
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'main'))
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.path == '.github/workflows/pages.yml' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.event == 'push' ||
+         github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
